@@ -105,6 +105,69 @@ model assets. See the repository's
 for setup and endpoint validation. Successful publication alone does not prove
 that an endpoint is uploading or that analysis completes.
 
+### Blocking user prompts
+
+**Block prompts with central analysis** makes supported endpoints wait for a
+central verdict after local checks, in **Enforce** mode. It requires **Original
+input** permission for **User prompts**. YARA rules and validated credit-card
+detection are selected by default. Prompt-injection, jailbreak and harmful-content
+ML blocking is opt-in per policy, using the existing thresholds. Selected detectors
+must also be enabled in the policy and available on the server. Tool calls continue
+through the existing asynchronous analysis path.
+
+Failed central checks **deny** by default. Timeouts, unavailable detectors,
+credential refresh and inputs over 100,000 bytes can therefore refuse even a
+harmless prompt. **Allow** explicitly accepts proceeding without a central
+verdict on these failures. The central timeout must leave at least 1,250 ms
+within the endpoint evaluation timeout for finalization, recording the decision
+and returning the reply. The central timeout is a maximum: request setup and local
+checks can reduce the time available. Deny also requires denying when the endpoint
+cannot evaluate policy.
+
+Check the timeout against the selected models, expected prompt lengths and
+background analysis load before enabling ML blocking. Longer inputs require
+multiple model windows. Selected ML models run concurrently after cheap checks,
+but still compete for the available CPU capacity. The initial
+1,500 ms budget is not a guarantee that ML checks finish within it; increasing
+it can help, but cannot guarantee completion under every workload. The maximum
+is the endpoint evaluation timeout minus 1,250 ms: for example, a 15,000 ms
+endpoint budget permits up to 13,750 ms for central checks. The supported
+20,000 ms endpoint maximum therefore permits at most 18,750 ms. The server engine
+and selected classifier timeouts must also accommodate the policy budget; the
+Codewall staging profile uses 18,750 ms for these ceilings, including deferred analysis. A timeout denial is a failed check, not an attack finding.
+
+Before enabling the server's `codewall.central_enforcement_enabled`, the deployment
+administrator must set `codewall.central_max_in_flight` to a positive maximum of
+simultaneous verdict requests per backend instance. The application has no
+implicit limit; the example configuration and staging deployment explicitly
+start with **16 per instance and no per-tenant limit**. Sixteen is an adjustable
+starting value, not a measured capacity guarantee. Staging operators can override
+it with `CODEWALL_CENTRAL_MAX_IN_FLIGHT` in the deployment environment.
+Optional `codewall.central_max_in_flight_per_tenant` applies the same additional
+ceiling independently to each tenant; omitting it leaves only the global limit.
+Leave it unset to let active tenants use spare capacity. Configure it only when
+tenant isolation is worth potentially leaving global slots unused.
+These are server configuration settings, not policy controls or per-tenant
+overrides. Size them against the deployed resources and workload. Excess requests
+receive an immediate overload failure and follow the policy's failure action
+(deny by default); they do not wait in another queue. Content uploads retain
+their separate limits.
+
+Save a draft, upgrade the endpoints, then publish. Older endpoints show
+**Needs upgrade** and cannot receive the enforcing version; they may still be
+running their previous policy. Unsupported prompt adapters refuse requests.
+Successful publication does not establish that all endpoints enforce it:
+check their applied version and status in Fleet.
+
+A signed final central block creates a **Blocked centrally** alert even if the
+optional content upload never arrives. Retries do not count the same invocation
+twice. Evidence is shown only when its endpoint, invocation, policy and content
+hash match the final record. Decisions identify confirmed central placement;
+unmatched records stay unconfirmed. These records report the endpoint's final
+decision, not independent proof that a host prevented execution. Failed checks
+appear under Failures rather than as detected attacks. Existing advisory alerts
+and their mute state remain separate.
+
 ## The dirty bar
 
 While the editor differs from the saved policy, a bar names which fields have
