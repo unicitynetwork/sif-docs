@@ -127,9 +127,10 @@ cannot evaluate policy.
 Check the timeout against the selected models, expected prompt lengths and
 background analysis load before enabling ML blocking. Longer inputs require
 multiple model windows. Selected ML models run concurrently after cheap checks,
-but still compete for the available CPU capacity. The initial
-1,500 ms budget is not a guarantee that ML checks finish within it; increasing
-it can help, but cannot guarantee completion under every workload. The maximum
+but still compete for the available CPU capacity. Newly enabled central blocking
+starts with a 5,000 ms timeout; existing policies keep their saved value. This is
+a maximum wait, so completed checks return immediately. It does not guarantee
+completion under every workload. The maximum
 is the endpoint evaluation timeout minus 1,250 ms: for example, a 15,000 ms
 endpoint budget permits up to 13,750 ms for central checks. The supported
 20,000 ms endpoint maximum therefore permits at most 18,750 ms. The server engine
