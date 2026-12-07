@@ -40,10 +40,10 @@ follow it.
 | Requests | Every request the guard decided on, in the window |
 | Blocked | Requests refused |
 | Acted on | Blocked, flagged and modified together — everything that was not simply allowed |
-| p99 latency (all time) | The 99th-percentile decision latency |
+| p95 latency (last 24 hours) | The 95th-percentile decision latency over the last 24 hours |
 
-**p99 does not follow the period.** The endpoint behind it takes no window, so the
-figure is all-time whatever the period control says. Its label says so.
+**p95 does not follow the period.** The endpoint behind it takes no window, so the
+figure covers the last 24 hours whatever the period control says. Its label says so.
 
 The trend figure beside a counter compares the two halves of the last 24 hours —
 the most recent 12 against the 12 before them. It is labelled "vs previous 12h"
