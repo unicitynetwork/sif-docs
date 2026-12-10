@@ -77,6 +77,32 @@ not change which machines target the policy: choose an endpoint's policy from
 its **Fleet › Endpoints** detail screen. Endpoints with no explicit assignment
 follow the tenant default.
 
+## Built-in checks
+
+In both SIF and Codewall, **Built-in checks** allow automatic YARA signatures, DLP scanning,
+prompt-injection ML, jailbreak ML and harmful-content ML to be disabled per policy.
+**Disable all built-ins** clears all five; **Restore built-in defaults** restores
+the previous automatic behavior. Saving a reduction requires confirmation.
+In Codewall, save a draft and publish it to apply. SIF follows the server's
+`policies.auto_publish` setting (enabled by default), so saving can apply changes
+immediately. Unpublished drafts still require **Publish**.
+
+Configured YARA rules and configured injection/jailbreak model rules still run
+at their existing thresholds. Disabling DLP or harmful-content built-ins disables
+those detectors' entire check; neither supports configured model rules. Separate
+pattern/entity rules remain unchanged. In Codewall, DLP or harmful-content cannot be selected
+for central blocking while their built-in checks are disabled. YARA or classifier
+checks with no applicable configured rules are reported as not applicable.
+
+These controls do not override the detector master switches, opt-in settings,
+model availability. In Codewall, collection permissions also apply. In particular,
+restoring defaults does not enable harmful-content ML. Existing policies keep their behavior.
+
+The API/YAML field is `disabled_builtin_detectors`, a list containing any of
+`yara`, `dlp_scanner`, `prompt_injection_ml`, `jailbreak_ml`, and
+`harmful_content_ml`. An omitted or empty list keeps built-ins available.
+Omitting the field from a PATCH preserves it; sending `[]` restores defaults.
+
 ## Central analysis setup
 
 In Codewall, **Central analysis** controls whether selected endpoint content is
