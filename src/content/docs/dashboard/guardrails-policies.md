@@ -28,6 +28,12 @@ Mode is part of a policy's versioned content: changing it mints a new draft
 version and takes effect only when you publish that version. The policy page
 shows both — the mode in force, and the one staged in a draft beside it.
 
+In Codewall, newly compiled Off policy versions disable central content uploads.
+For an existing Off policy, make an edit that creates a new version, publish it,
+and wait for endpoints to adopt it. Republishing or rolling back to a version
+compiled before Off upload suppression was introduced can retain its original
+upload behavior.
+
 Move a policy to `monitor` first when you are tuning it, publish that, watch
 [Activity › Threats](activity-threats.md) for what it *would* have done, then
 promote it. Rolling back is a publish of an earlier version, and it restores
