@@ -64,25 +64,20 @@ Open `http://<manage-host>:<manage-port>/dashboard` (default `:8081`). Sign in w
 TOKEN=$(curl -s -X POST http://<manage-host>:<manage-port>/manage/auth/login \
   -H "Content-Type: application/json" \
   -d "{\"username\":\"$SEMANTICD_ADMIN_USERNAME\",\"password\":\"$SEMANTICD_ADMIN_PASSWORD\"}" \
-  | jq -r .token)
+  | jq -r .access_token)
 ```
 
 Response (from `LoginResponse` in source):
 
 ```json
 {
-  "token": "<JWT>",
-  "user": {
-    "id": "<uuid>",
-    "username": "admin",
-    "email": "ops@example.com",
-    "role": "admin"
-  },
+  "access_token": "<JWT>",
+  "refresh_token": "<opaque token>",
   "expires_at": "2026-06-17T11:10:14.574Z"
 }
 ```
 
-**JWT lifetime is 24 hours**, hardcoded. After expiry, re-log in. The JWT carries the user UUID in `sub`, the username, the role, and the standard `exp` / `iat` claims — nothing else. There is no refresh-token flow today.
+**The access token (JWT) lasts 15 minutes**; `expires_at` says when. Before then, swap the refresh token for a new pair with `POST /manage/auth/refresh` (`{"refresh_token": "..."}`); each refresh token works once, and the session ends after 30 days, when you log in again. The JWT carries the user UUID in `sub`, the username, the role, the home tenant (`org`), the session id (`sid`) and the standard `exp` / `iat` claims — nothing else.
 
 ## 4 · Mint an API key
 

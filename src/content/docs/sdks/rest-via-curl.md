@@ -108,7 +108,7 @@ The audit log is on the management API, which runs on its own port (default
 JWT=$(curl -sS -X POST https://manage.example.com/manage/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"admin","password":"<your_password>"}' \
-  | jq -r .token)
+  | jq -r .access_token)
 
 curl -sS "https://manage.example.com/manage/audit?action=block&page_size=50" \
   -H "Authorization: Bearer ${JWT}" \

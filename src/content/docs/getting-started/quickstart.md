@@ -24,7 +24,7 @@ Self-contained, no UI:
 TOKEN=$(curl -s -X POST https://sif.unicity.network/manage/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username":"admin","password":"<YOUR_PASSWORD>"}' \
-  | jq -r .token)
+  | jq -r .access_token)
 
 # 2. Mint a key. The full secret is returned in `api_key` — copy it now.
 curl -s -X POST https://sif.unicity.network/manage/api-keys \

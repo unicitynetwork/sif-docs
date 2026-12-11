@@ -30,13 +30,15 @@ Response:
 
 ```json
 {
-  "token": "<JWT>",
-  "user": {"id": "<uuid>", "username": "admin", "email": "admin@localhost", "role": "admin"},
+  "access_token": "<JWT>",
+  "refresh_token": "<opaque token>",
   "expires_at": "<ISO-8601>"
 }
 ```
 
-Send `Authorization: Bearer <token>` on every subsequent management call.
+Send `Authorization: Bearer <access_token>` on every subsequent management call. The
+access token lasts 15 minutes (`expires_at`); `POST /manage/auth/refresh` with
+`{"refresh_token": "..."}` returns a new pair.
 
 ## Rulesets and rules
 
